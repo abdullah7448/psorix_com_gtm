@@ -1,14 +1,12 @@
 /* Google Tag Manager events for the landing page: fills window.dataLayer, nothing else.
- * Loaded only when GTM is on (Admin → Settings), after landing.js. Independent of the Meta Pixel:
+ * Loaded only when GTM is on (Admin → Settings), after landing.js; on the order page only contact_click applies. Independent of the Meta Pixel:
  * works with Meta on or off and never calls fbq.
  * view_item, add_to_cart, begin_checkout: GA4 e-commerce format, once per page view.
  * section_view, video_progress, cta_click, contact_click, returning_visitor: behaviour.
  * "purchase" is written by the order page (partials/gtm.blade.php). */
 (function () {
   'use strict';
-  var cfgEl = document.getElementById('hh-config');
-  if (!cfgEl) return;
-  var P = JSON.parse(cfgEl.textContent).product, done = {};
+  var cfgEl = document.getElementById('hh-config'), P = cfgEl ? JSON.parse(cfgEl.textContent).product : null, done = {};
   var dl = window.dataLayer = window.dataLayer || [];
 
   function eventId(name) { return name + '.' + Date.now().toString(36) + '.' + Math.random().toString(36).slice(2, 12); }
@@ -36,7 +34,22 @@
     });
   }
 
-  /* view_item: the product section has been on screen for 1 second */
+  /* contact_click: every Messenger, WhatsApp and phone link, recognised by its address */
+  function contactMethod(a) {
+    var href = a.getAttribute('href') || '', tag = a.getAttribute('data-clarity-event') || '';
+    if (/^tel:/i.test(href)) return 'call';
+    if (/^whatsapp:|\/\/(wa\.me|([a-z]+\.)?whatsapp\.com)\//i.test(href)) return 'whatsapp';
+    if (/\/\/(m\.me|([a-z]+\.)?messenger\.com)\//i.test(href) || tag.indexOf('messenger') === 0) return 'messenger';
+    return null;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]'), method = a && contactMethod(a);
+    if (method) push('contact_click', { method: method });
+  });
+  if (!P) return; // not the landing page
+
+  /* view_item: the product section has been on screen for 1 second (same moment as Meta ViewContent).
+     Visitors who go to the form without stopping there get it just before add_to_cart, so the funnel has no gap. */
   var details = document.getElementById('product-details');
   if (details && 'IntersectionObserver' in window) {
     var timer = null, io = new IntersectionObserver(function (en) {
@@ -46,28 +59,40 @@
     io.observe(details);
   }
 
-  /* add_to_cart: first order button click. contact_click: WhatsApp / Messenger / call. */
-  document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-order-cta]')) { commerce('add_to_cart'); return; }
-    var c = e.target.closest('a[data-clarity-event]');
-    if (c) push('contact_click', { method: c.getAttribute('data-clarity-event').split('_')[0] });
-  });
+  function addToCart() { commerce('view_item'); commerce('add_to_cart'); }
+
+  /* add_to_cart: first order button click */
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-order-cta]')) addToCart(); });
 
   /* begin_checkout: the visitor touches or types in the form (not our auto-focus from the sticky button) */
   var form = document.getElementById('checkoutForm');
   if (form) {
-    var start = function (e) { if (e.target.closest('.fld')) { commerce('add_to_cart'); commerce('begin_checkout'); } };
+    var start = function (e) { if (e.target.closest('.fld')) { addToCart(); commerce('begin_checkout'); } };
     form.addEventListener('pointerdown', start);
     form.addEventListener('input', start);
   }
 
   /* Behaviour events: tracker.js reports them through window.HHMeta. Listen in, then pass every call on unchanged. */
+  function behaviour(name, params) {
+    if (name === 'video_progress') { // 25 / 50 / 75 / 100, once per video (the site's own 95 % mark is not sent)
+      var key = name + '.' + params.video_id + '.' + params.percent;
+      if (params.percent % 25 || done[key]) return;
+      done[key] = true;
+    }
+    push(name, params);
+  }
   var NAMES = { SectionView: 'section_view', VideoProgress: 'video_progress', CTAClick: 'cta_click' }, next = window.HHMeta;
   if (typeof next === 'function') {
     window.HHMeta = function (name, params) {
-      try { if (NAMES[name]) push(NAMES[name], params); } catch (e) {}
+      try { if (NAMES[name]) behaviour(NAMES[name], params || {}); } catch (e) {}
       return next.apply(this, arguments);
     };
   }
-  if (window.HHT && window.HHT.returning()) push('returning_visitor');
+
+  /* returning_visitor: once per visit (session), never for a first-time visitor */
+  if (window.HHT && window.HHT.returning()) {
+    var KEY = 'hh_gtm_returning', session = window.HHT.session(), sent = null;
+    try { sent = localStorage.getItem(KEY); localStorage.setItem(KEY, session); } catch (e) {}
+    if (sent !== session) push('returning_visitor');
+  }
 })();

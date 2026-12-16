@@ -92,6 +92,8 @@ class GtmTest extends TestCase
         $this->assertStringNotContainsString('01712345678', json_encode($e));
         // analytics gets a clean address, not the private invoice link
         $this->assertStringContainsString('page_location: "'.url('/order/complete').'"', $html);
+        $this->assertMatchesRegularExpression('~dataLayer\.push\(\{ ecommerce: null \}\);\s+dataLayer\.push\(\{"event":"purchase"~', $html);
+        $this->assertStringContainsString('js/gtm.js', $html); // contact_click on the order page
         // GTM must be started before the purchase message
         $this->assertLessThan(strpos($html, '"event":"purchase"'), strpos($html, 'gtm.start'));
 

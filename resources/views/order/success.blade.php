@@ -92,6 +92,7 @@
 @endsection
 
 @section('scripts')
+@if(\App\Support\Gtm::id(request()))<script src="{{ asset('js/gtm.js') }}?v={{ filemtime(public_path('js/gtm.js')) }}" defer></script>@endif
 @if($purchasePixel && $pixelId)
 {{-- Rendered only on the first visit right after checkout (server-side one-time flag).
      Same event_id as the Conversions API Purchase → Meta deduplicates. --}}

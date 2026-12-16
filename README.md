@@ -108,9 +108,11 @@ Run Meta from one place only. The site sends Meta events itself (Pixel + Convers
 
 | dataLayer event | When | Data |
 |---|---|---|
-| `view_item`, `add_to_cart`, `begin_checkout` | Once per page view, at the same moments as Meta's ViewContent, AddToCart, InitiateCheckout | `ecommerce` (GA4 format); the same as plain `value`, `currency`, `contents`, `content_type` (TikTok format); `event_id` |
+| `view_item`, `add_to_cart`, `begin_checkout` | Once per page view, at the same moments as Meta's ViewContent, AddToCart, InitiateCheckout. `view_item` is also sent just before `add_to_cart` if the visitor skipped the product section | `ecommerce` (GA4 format); the same as plain `value`, `currency`, `contents`, `content_type` (TikTok format); `event_id` |
 | `purchase` | First view of the order page only | As above plus `transaction_id`, `new_customer` and `user_data` (SHA-256 phone, name, external ID; country) |
-| `section_view`, `video_progress`, `cta_click`, `contact_click`, `returning_visitor` | Behaviour | `section`, `video_id` + `percent`, `button`, `method` |
+| `section_view`, `video_progress`, `cta_click`, `contact_click`, `returning_visitor` | Behaviour. `video_progress` at 25/50/75/100 %, once per video; `returning_visitor` once per session; `contact_click` also on the order page | `section`, `video_id` + `percent`, `button`, `method` |
+
+Every e-commerce event is preceded by `{ecommerce: null}`. `page_location` keeps only campaign parameters (`utm_*`, `gclid`, `gbraid`, `wbraid`, `dclid`); `fbclid`, `gtm_debug` etc. are removed.
 
 Code: `app/Support/Gtm.php`, `resources/views/partials/gtm.blade.php`, `public/js/gtm.js`.
 
