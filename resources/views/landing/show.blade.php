@@ -22,7 +22,7 @@
   $logo = asset('images/psorix-logo.svg');
   $heroVideo = 'mPU4hhvIBnk';
   $yt = ['wdxkeq0lYmM', 'BpFuGYBFnjo', '49MGCWtsMtM', 'qB4SGgpN7aU'];
-  $reviews = [3, 5, 6];
+  $reviews = [1, 2, 3, 4, 5, 6];
   $needs = [
     ['need1.webp', 'পোশাকে আস্তর পড়া'],
     ['need2.webp', 'স্ক্যাল্পে অস্বস্তি'],
@@ -73,6 +73,8 @@
     ['heart', '২৪/৭ ফোন সাপোর্ট', 'ব্যবহার বা ডেলিভারি নিয়ে প্রশ্ন থাকলে যেকোনো সময় কল করুন।'],
   ];
   $certs = [
+    ['cert1.webp', 'BCSIR এনালাইসিস রিপোর্ট (১)', [['প্রতিষ্ঠান', 'BCSIR ল্যাবরেটরিজ, ঢাকা'], ['নমুনা', 'হেদায়া স্ক্যাল্প টনিক']], 'নমুনাটি নিরাপদ এবং এতে pH ৭.২ পাওয়া গেছে।'],
+    ['cert2.webp', 'BCSIR এনালাইসিস রিপোর্ট (২)', [['প্রতিষ্ঠান', 'BCSIR ল্যাবরেটরিজ, ঢাকা'], ['নমুনা', 'হেদায়া ডিপ ক্লেনজিং শ্যাম্পু']], 'নমুনাটি pH ৬.৮, ব্যবহারের জন্য উপযুক্ত।'],
     ['cert3.webp', 'BSTI লাইসেন্স (স্ক্যাল্প রিফিল)', [['লাইসেন্স নম্বর', 'DHK-CM-0000000007410'], ['মেয়াদ', '২০২৬ - ২০২৯ পর্যন্ত']], 'গুণমান নিশ্চিত করার পর প্রদান করা হয়েছে।'],
     ['cert4.webp', 'BSTI লাইসেন্স (স্ক্যাল্প ওয়াশ)', [['লাইসেন্স নম্বর', 'DHK-CM-0000000007410'], ['মেয়াদ', '২০২৬ - ২০২৯ পর্যন্ত']], 'গুণমান নিশ্চিতকরণ সনদ।'],
   ];
@@ -229,7 +231,7 @@
     <header class="sh">
       <h2>BCSIR ল্যাবে পরীক্ষিত, <span class="accent">BSTI অনুমোদিত</span></h2>
     </header>
-    <div class="certs few" data-lb-group="certs">
+    <div class="certs" data-lb-group="certs">
       @foreach($certs as [$file, $title, $rows, $text])
       <article class="cert">
         <button type="button" class="shot" data-lb="{{ asset('images/hh/'.$file) }}" data-lb-cap="{{ $title }} · {{ $text }}" aria-label="{{ $title }} বড় করে দেখুন">
@@ -284,7 +286,7 @@
       <h2>কাস্টমারদের <span class="accent">পাঠানো মেসেজ</span></h2>
       <p class="sub">ব্যক্তিগত অভিজ্ঞতা; সবার এক রকম নাও হতে পারে।</p>
     </header>
-    <div class="hscroll few" data-lb-group="reviews">
+    <div class="hscroll" data-lb-group="reviews">
       @foreach($reviews as $i)
       <button type="button" class="shot" data-lb="{{ asset('images/hh/review'.$i.'.webp') }}" data-lb-cap="গ্রাহকের পাঠানো রিভিউ" aria-label="রিভিউ {{ $loop->iteration }} বড় করে দেখুন">
         <img src="{{ asset('images/hh/review'.$i.'.webp') }}" alt="গ্রাহকের রিভিউ {{ $loop->iteration }}" loading="lazy" decoding="async" width="320" height="560">
