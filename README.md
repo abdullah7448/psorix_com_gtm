@@ -2,7 +2,7 @@
 
 Laravel 13 (PHP 8.3+) store with:
 
-- A landing page styled by the Psorix Brand Book 1.0 (Deep Indigo, Sunrise Orange, Dawn Cream; "সোরিয়াসিস নিয়ে আর লজ্জা নয়।"). Price ৳1,190.
+- A landing page styled by the Psorix Brand Book 1.0 (Deep Indigo, Sunrise Orange, Dawn Cream; cosmetic scalp care wording only, see the note at the top of `landing/show.blade.php`). Price ৳1,190.
 - A Cash on Delivery checkout with three fields: name, address, phone. No messages are shown to the customer; invalid fields are outlined in red.
 - Bizmation sync during the request itself (no queue, no background jobs):
   - Every order goes to `orders/store`.
@@ -81,15 +81,10 @@ The Meta access token and the Bizmation token never reach the browser.
 | AddToCart | The visitor first clicks an order button ("এখনই অর্ডার করুন", "অর্ডার করুন", "অফার মূল্যে অর্ডার করুন") |
 | InitiateCheckout | The visitor first focuses a field in the order form |
 | Purchase | The order is saved. The server event and the one-time browser event on the success page share one `event_id`. |
-| ReturningVisitor *(custom)* | First page view of a new session by a browser seen before |
-| SectionView *(custom)* | A page section becomes the main one on screen (once per section per page view) |
-| VideoProgress *(custom)* | A video reaches 25 / 50 / 75 / 95 / 100 % (`video_id`, `percent`) |
-| CTAClick *(custom)* | An order button is clicked (`button` = section key) |
-| IncompleteOrder *(custom, server only)* | A failed (unfinished) order is saved |
 
-Each event can be switched off in **Admin → Settings**. Once a visitor has typed their name/phone, custom events carry them hashed, with `external_id` = visitor ID.
+Each event can be switched off in **Admin → Settings**. Only these five standard events go to Meta (`MetaTracker::EVENTS`). Section views, video watching, button clicks, return visits and failed orders are kept in our own admin only.
 
-- **No health information is sent** (`app/Services/Meta/SafeData.php`): SectionView is skipped for the symptoms, facts and product-benefit sections; product names or categories that mention a condition are left out; server event URLs carry no query string; the Pixel's automatic events (page title, button texts) are off.
+- **No health information is sent** (`app/Services/Meta/SafeData.php`): product names or categories that mention a condition are left out; server event URLs carry no query string; the Pixel's automatic events (page title, button texts) are off.
 - **Deduplication:** each browser event and its server copy carry the same `event_id`.
 - **Server events include:**
   - hashed `ph`, `fn`, `ln`, `country` and `external_id`;

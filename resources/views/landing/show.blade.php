@@ -1,11 +1,10 @@
 @extends('layouts.store')
 
 {{--
-  Psorix landing page — Brand Book 1.0.
-  Funnel (ch.11 hook frame): সমস্যা → সহমর্মিতা → তথ্য → বাস্তবসম্মত করণীয়
-  Emotion: লজ্জা → জাগরণ → যত্ন → আত্মবিশ্বাস, and "পাশে থাকা" after the order.
-  Rules kept: no cure / time guarantees ("১০ মিনিটে", "100%", "সেরে যাবে"), "প্রাকৃতিক যত্ন" not "চিকিৎসা",
-  customer experience told as experience, doctor first for open wounds, no competitor names.
+  Psorix landing page: cosmetic scalp and hair care.
+  Meta blocks websites "associated with medical conditions", so nothing here may name a disease, describe or show
+  symptoms, or promise treatment: text, pictures, captions, video titles and thumbnails, and review screenshots.
+  tests/Feature/CosmeticContentTest.php checks the text. Every visitor, Meta included, gets this same page.
   Everything the JS relies on (ids, data-* attributes, .yt, .fld, .msg, data-section keys) is unchanged.
 --}}
 
@@ -21,26 +20,20 @@
   $messenger = (string) setting('store.messenger_url');
   $money = fn ($n) => '৳ '.number_format((float) $n, 2);
   $logo = asset('images/psorix-logo.svg');
-  $yt = ['lQCJ1CFmtpY', 'mPU4hhvIBnk', 'sN00O873pys', 'wdxkeq0lYmM', 'Q1_7VwlMXcQ', 'caxQchGIop4', 'DX5xse-KZA8', 'ezxMXv4qs2k'];
-  $symptoms = [
-    ['problem1.webp', 'আঁশের মতো সাদা স্তর'],
-    ['problem2.webp', 'থামতে না চাওয়া চুলকানি'],
-    ['problem3.webp', 'পোশাকে আস্তর পড়া'],
-    ['problem4.webp', 'মোটা চামড়া ওঠা'],
+  $heroVideo = 'mPU4hhvIBnk';
+  $yt = ['wdxkeq0lYmM'];
+  $reviews = [2, 3, 5, 6];
+  $needs = [
+    ['leaf', 'তেলতেলে স্ক্যাল্প', 'ঘাম আর ধুলায় চুলের গোড়া দ্রুত চিটচিটে হয়ে যায়।'],
+    ['clock', 'ব্যস্ত রুটিন', 'গোসলের সময়েই যত্ন শেষ, আলাদা সময় লাগে না।'],
+    ['heart', 'Helmet বা cap পরা', 'সারাদিন ঢাকা থাকার পর চুল ফ্রেশ করতে চান।'],
+    ['book', 'ভেষজ পছন্দ', 'নিম, তুলসী, আমলকির মতো চেনা উপাদান পছন্দ করেন।'],
   ];
-  // Brand Book ch.6: customer belonging
-  $belonging = [
-    'অনেক কিছু try করেছি, এটাই শেষ চেষ্টা।',
-    'Helmet-এ ঘাম জমে সমস্যা বাড়ে।',
-    'মাথা ন্যাড়া করে সারাদিন cap পরে থাকি।',
-    'মানুষের সামনে যেতে লজ্জা লাগে।',
-  ];
-  // Brand Book ch.7 myths + ch.12 disease literacy
   $facts = [
-    ['সোরিয়াসিস ছোঁয়াচে।', 'সোরিয়াসিস ছোঁয়াচে নয়। পাশে বসলে বা ছুঁলে ছড়ায় না।'],
-    ['খুশকি বাড়তে বাড়তে সোরিয়াসিস হয়।', 'খুশকি সোরিয়াসিসে রূপ নেয় না; দুটো আলাদা অবস্থা।'],
-    ['খুশকি মানেই মাথা অপরিষ্কার।', 'এটা পরিষ্কার-অপরিষ্কারের বিষয় নয়, লজ্জারও কিছু নয়।'],
-    ['ন্যাড়া করলে চিরতরে সেরে যায়।', 'সোরিয়াসিস দীর্ঘমেয়াদি যত্নের বিষয়; নিয়মিত সঠিক যত্নই আসল।'],
+    ['বেশি ফেনা মানেই বেশি পরিষ্কার।', 'ফেনা কম হলেও চুল আর স্ক্যাল্প ভালো পরিষ্কার হতে পারে।'],
+    ['শুধু চুলে লাগালেই যত্ন হয়।', 'চুলের গোড়া আর স্ক্যাল্পও আলতো করে পরিষ্কার করতে হয়।'],
+    ['জোরে ঘষলে ভালো পরিষ্কার হয়।', 'নখ নয়, আঙুলের ডগা দিয়ে হালকা ম্যাসাজ করুন।'],
+    ['মাঝে মাঝে যত্ন নিলেই চলে।', 'নিয়মিত রুটিনই চুল আর স্ক্যাল্প ফ্রেশ রাখে।'],
   ];
   $icons = [
     'leaf' => '<path d="M20 3C10 3 4 8 4 15c0 1.8.5 3.4 1.3 4.7L3.6 21.4 5 22.8l1.7-1.7A8 8 0 0 0 11 22c7 0 10-7 9-19zM11 20c-1 0-2-.2-2.8-.6C10 15 13 12 17 10c-4.6 1.2-8 4.3-9.9 8.1A6 6 0 0 1 6 15c0-5 4-9.6 12-10-.1 8.6-2.8 15-7 15z"/>',
@@ -55,22 +48,22 @@
   $ico = fn ($k, $s = 24) => '<svg viewBox="0 0 24 24" width="'.$s.'" height="'.$s.'" aria-hidden="true"><g fill="currentColor">'.$icons[$k].'</g></svg>';
   // Brand Book ch.3: four narrative pillars
   $pillars = [
-    ['heart', 'অনেকে শুরুতেই আরাম পান', 'কাস্টমারদের অনেকে বলেছেন, প্রথম কয়েকবারেই চুলকানি আর জ্বালা কমেছে।'],
+    ['heart', 'পরিষ্কার ও ফ্রেশ অনুভূতি', 'ময়লা, ঘাম আর অতিরিক্ত তেল ধুয়ে স্ক্যাল্প পরিষ্কার রাখে।'],
     ['clock', 'দিনে মাত্র ৫ মিনিট', 'গোসলের সময় লাগিয়ে নিলেই হলো।'],
     ['leaf', '৪৫টির বেশি ভেষজ উপাদান', 'নিম, তুলসী, অ্যালোভেরা, আমলকি, মেথি, হলুদ। সবই চেনা জিনিস।'],
     ['flask', 'BCSIR ল্যাবে টেস্ট করা', 'BSTI অনুমোদনও আছে। কী কী আছে, বোতলেই লেখা।'],
   ];
   // Brand Book ch.4: product knowledge
   $combo = [
-    ['Infection Cleaner', '২০০ মিলি', 'রিঠা, আমলকি, অ্যালোভেরা, ব্রাহ্মী, শিকাকাই, নিমপাতা, তুলসী, হলুদ, পুদিনা…', 'Scalp-এর ময়লা, অতিরিক্ত তেল আর আলগা আস্তর পরিষ্কারে সহায়তা; চুলকানি ও জ্বালাপোড়ার অস্বস্তি কমানো।'],
-    ['Infection Healer', '২০০ মিলি', 'আমলকি, মেথি, অ্যালোভেরা, অশ্বগন্ধা, নিম, মেহেদি, থানকুনি, সজনে, টি ট্রি অয়েল…', 'সাদাটে আস্তর ও খুশকি কমাতে সহায়তা, চুলের গোড়ার যত্ন, আরামদায়ক ঘুমে সহায়তা।'],
+    ['Scalp Wash', '২০০ মিলি · ছোট বোতল', 'রিঠা, আমলকি, অ্যালোভেরা, ব্রাহ্মী, শিকাকাই, নিমপাতা, তুলসী, হলুদ, পুদিনা…', 'চুল আর স্ক্যাল্প থেকে ময়লা, ঘাম ও অতিরিক্ত তেল পরিষ্কার করে।'],
+    ['Scalp Tonic', '২০০ মিলি · বড় বোতল', 'আমলকি, মেথি, অ্যালোভেরা, অশ্বগন্ধা, নিম, মেহেদি, থানকুনি, সজনে, টি ট্রি অয়েল…', 'চুলের গোড়া আর স্ক্যাল্পে আর্দ্রতা ও কোমল অনুভূতি দেয়।'],
   ];
   // Brand Book ch.3: support system
   $support = [
-    ['book', '২টা যত্নের গাইড ফ্রি', 'সোরিয়াসিস কী, কেন হয়, ঘরে কীভাবে যত্ন নেবেন, সহজ ভাষায় লেখা।'],
-    ['phone', 'Hair specialist-এর call', '৩ ও ১৫ দিনে আমরাই ফোন করি; আপনিও যেকোনো সময় কল করতে পারেন।'],
+    ['book', '২টা যত্নের গাইড ফ্রি', 'ঘরে চুল আর স্ক্যাল্পের যত্ন কীভাবে নেবেন, সহজ ভাষায় লেখা।'],
+    ['phone', 'হেয়ার কেয়ার টিমের call', '৩ ও ১৫ দিনে আমরাই ফোন করি; আপনিও যেকোনো সময় কল করতে পারেন।'],
     ['chat', 'নিয়মিত খোঁজ নেওয়া', '১০ ও ১৫ দিনে জিজ্ঞেস করি রুটিন ঠিকমতো চলছে কি না।'],
-    ['heart', 'আগে আপনার কথা শুনি', 'ফোনে আগে আপনার সমস্যার কথা শুনি, তারপর বলি কী করবেন।'],
+    ['heart', '২৪/৭ ফোন সাপোর্ট', 'ব্যবহার বা ডেলিভারি নিয়ে প্রশ্ন থাকলে যেকোনো সময় কল করুন।'],
   ];
   $certs = [
     ['cert1.webp', 'BCSIR এনালাইসিস রিপোর্ট (১)', [['প্রতিষ্ঠান', 'BCSIR ল্যাবরেটরিজ, ঢাকা'], ['নমুনা', 'হেদায়া স্ক্যাল্প টনিক']], 'নমুনাটি নিরাপদ এবং এতে pH ৭.২ পাওয়া গেছে।'],
@@ -79,30 +72,30 @@
     ['cert4.webp', 'BSTI লাইসেন্স (স্ক্যাল্প ওয়াশ)', [['লাইসেন্স নম্বর', 'DHK-CM-0000000007410'], ['মেয়াদ', '২০২৬ - ২০২৯ পর্যন্ত']], 'গুণমান নিশ্চিতকরণ সনদ।'],
   ];
   $items = [
-    ['Infection Cleaner', '২০০ মিলি'],
-    ['Infection Healer', '২০০ মিলি'],
+    ['Scalp Wash (ছোট বোতল)', '২০০ মিলি'],
+    ['Scalp Tonic (বড় বোতল)', '২০০ মিলি'],
     ['২টা যত্নের গাইড (e-book)', 'ফ্রি'],
-    ['Hair specialist-এর call (৩ ও ১৫ দিনে)', 'ফ্রি'],
+    ['হেয়ার কেয়ার টিমের call (৩ ও ১৫ দিনে)', 'ফ্রি'],
     ['২৪/৭ ফোন সাপোর্ট', 'ফ্রি'],
   ];
   $check = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#21215D"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   $arrow = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13 5l7 7-7 7-1.4-1.4 4.6-4.6H4v-2h12.2l-4.6-4.6z"/></svg>';
 @endphp
 
-@section('title', (string) ($product->meta_title ?: 'Psorix — সোরিয়াসিস নিয়ে আর লজ্জা নয়।'))
-@section('description', (string) ($product->meta_description ?: 'আপনার সমস্যায় আপনার পাশে, আপনার হারানো আত্মবিশ্বাস ফিরাতে আমরা আছি।'))
+@section('title', (string) ($product->meta_title ?: 'Psorix — স্ক্যাল্প ও চুলের প্রতিদিনের যত্ন'))
+@section('description', (string) ($product->meta_description ?: 'স্ক্যাল্প ও চুলের প্রতিদিনের যত্নে ভেষজ উপাদানের কম্বো।'))
 
 @section('head')
 <link rel="canonical" href="{{ url('/') }}">
 <meta property="og:type" content="product">
-<meta property="og:title" content="{{ $product->meta_title ?: 'Psorix — সোরিয়াসিস নিয়ে আর লজ্জা নয়।' }}">
+<meta property="og:title" content="{{ $product->meta_title ?: 'Psorix — স্ক্যাল্প ও চুলের প্রতিদিনের যত্ন' }}">
 <meta property="og:image" content="{{ $img }}">
 <meta property="product:price:amount" content="{{ $price }}">
 <meta property="product:price:currency" content="{{ setting('store.currency', 'BDT') }}">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="dns-prefetch" href="https://www.youtube-nocookie.com">
 <link rel="dns-prefetch" href="https://www.youtube.com">
-<link rel="preload" as="image" href="https://i.ytimg.com/vi/S1hsY1Xqlfk/hqdefault.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="https://i.ytimg.com/vi/{{ $heroVideo }}/hqdefault.jpg" fetchpriority="high">
 @endsection
 
 @section('body')
@@ -119,11 +112,11 @@
 {{-- ── Hook ──────────────────────────────────────────────────── --}}
 <section data-section="hero" class="hero">
   <div class="wrap narrow hero-col">
-    <h1>সোরিয়াসিস নিয়ে আর লজ্জা নয়।</h1>
-    <p class="narr">আপনার সমস্যায় আপনার পাশে, আপনার হারানো আত্মবিশ্বাস ফিরাতে আমরা আছি।</p>
+    <h1>স্ক্যাল্পের যত্ন হোক প্রতিদিনের অভ্যাস।</h1>
+    <p class="narr">পরিষ্কার স্ক্যাল্প, ফ্রেশ চুল। ভেষজ উপাদানে দুই ধাপের সহজ যত্ন।</p>
     <div class="video-box">
-      <button type="button" class="yt" data-yt="S1hsY1Xqlfk" data-title="Hero ভিডিও" aria-label="ভিডিও চালু করুন">
-        <img src="https://i.ytimg.com/vi/S1hsY1Xqlfk/hqdefault.jpg" alt="" width="480" height="360" fetchpriority="high">
+      <button type="button" class="yt" data-yt="{{ $heroVideo }}" data-title="Hero ভিডিও" aria-label="ভিডিও চালু করুন">
+        <img src="https://i.ytimg.com/vi/{{ $heroVideo }}/hqdefault.jpg" alt="" width="480" height="360" fetchpriority="high">
         <span class="play" aria-hidden="true"></span>
       </button>
     </div>
@@ -132,26 +125,18 @@
   </div>
 </section>
 
-{{-- ── ০১ সমস্যা ও সহমর্মিতা ─────────────────────────────────── --}}
-<section data-section="symptoms" class="sec">
+{{-- ── ০১ কার জন্য ───────────────────────────────────────────── --}}
+<section data-section="needs" class="sec">
   <div class="wrap">
     <header class="sh">
-      <h2>এই কষ্টগুলো কি <span class="accent">চেনা লাগে?</span></h2>
+      <h2>এই যত্ন <span class="accent">কার জন্য?</span></h2>
     </header>
-    <div class="grid4" data-lb-group="symptoms">
-      @foreach($symptoms as [$file, $label])
-      <figure class="sym">
-        <button type="button" class="shot" data-lb="{{ asset('images/hh/'.$file) }}" data-lb-cap="{{ $label }}" aria-label="{{ $label }} বড় করে দেখুন">
-          <img src="{{ asset('images/hh/'.$file) }}" alt="{{ $label }}" width="300" height="300" loading="lazy" decoding="async">
-        </button>
-        <figcaption>{{ $label }}</figcaption>
-      </figure>
+    <ul class="benefits support">
+      @foreach($needs as [$k, $t, $d])
+      <li><span class="bi">{!! $ico($k) !!}</span><div><b>{{ $t }}</b><span>{{ $d }}</span></div></li>
       @endforeach
-    </div>
-    <ul class="voices" aria-label="কাস্টমারের কথা">
-      @foreach($belonging as $line)<li>"{{ $line }}"</li>@endforeach
     </ul>
-    <div class="sec-cta"><a href="#order" class="btn-cta" data-order-cta="symptoms">এখনই অর্ডার করুন {!! $arrow !!}</a></div>
+    <div class="sec-cta"><a href="#order" class="btn-cta" data-order-cta="needs">এখনই অর্ডার করুন {!! $arrow !!}</a></div>
   </div>
 </section>
 
@@ -159,7 +144,7 @@
 <section data-section="facts" class="sec haze">
   <div class="wrap narrow">
     <header class="sh">
-      <h2>সোরিয়াসিস নিয়ে যে <span class="accent">ভুল ধারণাগুলো</span> চলে</h2>
+      <h2>চুলের যত্ন নিয়ে যে <span class="accent">ভুল ধারণাগুলো</span> চলে</h2>
     </header>
     <div class="facts">
       @foreach($facts as [$no, $yes])
@@ -169,7 +154,7 @@
       </article>
       @endforeach
     </div>
-    <p class="fact-note">শুধু shampoo বদলালে কাজ হয় না। নিয়ম করে প্রতিদিন যত্ন নিতে হয়।</p>
+    <p class="fact-note">ছোট্ট একটা রুটিন, প্রতিদিন। এটুকুই আসল যত্ন।</p>
   </div>
 </section>
 
@@ -186,12 +171,12 @@
     </ul>
     <div class="sol">
       <div class="prod-card">
-        <button type="button" class="shot" data-lb="{{ $img }}" data-lb-cap="Psorix Scalp Care Combo · Cleaner + Healer" aria-label="ছবি বড় করে দেখুন">
+        <button type="button" class="shot" data-lb="{{ $img }}" data-lb-cap="Psorix Scalp Care Combo · Scalp Wash + Scalp Tonic" aria-label="ছবি বড় করে দেখুন">
           <img src="{{ $img }}" alt="{{ $product->name }}" width="800" height="800" loading="lazy" decoding="async">
         </button>
         <div class="prod-meta">
           <b>Psorix Scalp Care Combo</b>
-          <span>Cleaner + Healer · মোট ৪০০ মিলি · দাম <em>৳{{ (int) $price }}</em>@if($regular > $price) <s>৳{{ number_format($regular) }}</s>@endif</span>
+          <span>Scalp Wash + Scalp Tonic · মোট ৪০০ মিলি · দাম <em>৳{{ (int) $price }}</em>@if($regular > $price) <s>৳{{ number_format($regular) }}</s>@endif</span>
         </div>
         <a href="#order" class="btn-cta" data-order-cta="efficacy">অর্ডার করুন {!! $arrow !!}</a>
       </div>
@@ -215,14 +200,14 @@
         <span class="sn">{{ bn_digits($loop->iteration) }}</span>
         <div>
           <h3>{{ $name }} <small>{{ $size }}</small></h3>
-          <p class="how">{{ $loop->first ? 'গোসলের সময় ভেজা চুলে শ্যাম্পুর মতো ১–২ মিনিট আলতো করে মাখুন, তারপর ধুয়ে ফেলুন।' : 'Cleaner-এর পর চুল শুকালে Healer লাগান।' }}</p>
+          <p class="how">{{ $loop->first ? 'গোসলের সময় ভেজা চুলে শ্যাম্পুর মতো ১–২ মিনিট আলতো করে মাখুন, তারপর ধুয়ে ফেলুন।' : 'Scalp Wash-এর পর চুল শুকালে Scalp Tonic লাগান।' }}</p>
           <p class="work">{{ $work }}</p>
           <p class="ing"><b>উপাদান:</b> {{ $ing }}</p>
         </div>
       </li>
       @endforeach
     </ol>
-    <p class="tip">ভেষজ জিনিস, তাই ফেনা একটু কম হয়। সাধারণত ১৫–৩০ দিনে পরিবর্তন চোখে পড়ে, তবে সবার ক্ষেত্রে সময়টা এক না।</p>
+    <p class="tip">ভেষজ জিনিস, তাই ফেনা একটু কম হয়। নিয়মিত ব্যবহার করুন; অভিজ্ঞতা সবার এক রকম হয় না।</p>
   </div>
 </section>
 
@@ -265,17 +250,16 @@
 <section data-section="videos" class="sec dark">
   <div class="wrap">
     <header class="sh">
-      <h2>যারা ব্যবহার করেছেন, <span class="accent">তাদের মুখেই শুনুন</span></h2>
+      <h2><span class="accent">ভিডিওতে</span> দেখে নিন</h2>
     </header>
-    <div class="vgrid">
+    <div class="vgrid" style="display:block;max-width:560px;margin:0 auto">
       @foreach($yt as $id)
-      <button type="button" class="yt" data-yt="{{ $id }}" data-title="রিভিউ ভিডিও {{ $loop->iteration }}" aria-label="রিভিউ ভিডিও চালু করুন">
+      <button type="button" class="yt" style="width:100%" data-yt="{{ $id }}" data-title="পণ্যের ভিডিও {{ $loop->iteration }}" aria-label="ভিডিও চালু করুন">
         <img src="https://i.ytimg.com/vi/{{ $id }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
         <span class="play" aria-hidden="true"></span>
       </button>
       @endforeach
     </div>
-    <p class="swipe-hint" aria-hidden="true">← স্লাইড করে আরও ভিডিও দেখুন →</p>
     <div class="sec-cta"><a href="#order" class="btn-cta" data-order-cta="videos">এখনই অর্ডার করুন {!! $arrow !!}</a></div>
   </div>
 </section>
@@ -284,14 +268,14 @@
   <div class="wrap">
     <header class="sh">
       <h2>কাস্টমারদের <span class="accent">পাঠানো মেসেজ</span></h2>
-      <p class="sub">ব্যক্তিগত অভিজ্ঞতা; ফলাফল ব্যক্তিভেদে ভিন্ন হতে পারে।</p>
+      <p class="sub">ব্যক্তিগত অভিজ্ঞতা; সবার এক রকম নাও হতে পারে।</p>
     </header>
     <div class="hscroll" data-lb-group="reviews">
-      @for($i = 1; $i <= 6; $i++)
-      <button type="button" class="shot" data-lb="{{ asset('images/hh/review'.$i.'.webp') }}" data-lb-cap="গ্রাহকের পাঠানো রিভিউ" aria-label="রিভিউ {{ $i }} বড় করে দেখুন">
-        <img src="{{ asset('images/hh/review'.$i.'.webp') }}" alt="গ্রাহকের রিভিউ {{ $i }}" loading="lazy" decoding="async" width="320" height="560">
+      @foreach($reviews as $i)
+      <button type="button" class="shot" data-lb="{{ asset('images/hh/review'.$i.'.webp') }}" data-lb-cap="গ্রাহকের পাঠানো রিভিউ" aria-label="রিভিউ {{ $loop->iteration }} বড় করে দেখুন">
+        <img src="{{ asset('images/hh/review'.$i.'.webp') }}" alt="গ্রাহকের রিভিউ {{ $loop->iteration }}" loading="lazy" decoding="async" width="320" height="560">
       </button>
-      @endfor
+      @endforeach
     </div>
     <p class="swipe-hint" aria-hidden="true">← স্লাইড করুন →</p>
     <div class="sec-cta"><a href="#order" class="btn-cta" data-order-cta="reviews">এখনই অর্ডার করুন {!! $arrow !!}</a></div>
@@ -304,7 +288,7 @@
     <div class="pkg">
       <div class="pkg-head">
         <img class="offer-tag" src="{{ asset('images/hh/offer-tag.webp') }}" alt="Special offer" width="438" height="139" loading="lazy" decoding="async">
-        <div><h3>কম্বো প্যাকেজে যা যা পাচ্ছেন</h3><p>Cleaner + Healer, সাথে ফ্রি সাপোর্ট</p></div>
+        <div><h3>কম্বো প্যাকেজে যা যা পাচ্ছেন</h3><p>Scalp Wash + Scalp Tonic, সাথে ফ্রি সাপোর্ট</p></div>
       </div>
       <ul class="pkg-items">
         @foreach($items as [$name, $val])<li>{!! $check !!}<span>{{ $name }}</span><b>{{ $val }}</b></li>@endforeach
@@ -320,7 +304,7 @@
       <li><span class="ti">{!! $ico('coin') !!}</span><b>ক্যাশ অন ডেলিভারি</b><span>হাতে পেয়ে, দেখে পেমেন্ট</span></li>
       <li><span class="ti">{!! $ico('leaf') !!}</span><b>প্রাকৃতিক যত্ন</b><span>৪৫টির বেশি উপাদান</span></li>
       <li><span class="ti"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 4a8 8 0 0 1 7.7 6H22l-3.5 4-3.5-4h2.6A6 6 0 1 0 12 18a6 6 0 0 0 4.2-1.7l1.4 1.4A8 8 0 1 1 12 4zm-1 4h2v4.4l3 1.8-1 1.7-4-2.4z"/></svg></span><b>মানি ব্যাক গ্যারান্টি</b><span>নিয়ম মেনে ব্যবহারের পরও পরিবর্তন না হলে</span></li>
-      <li><span class="ti">{!! $ico('phone') !!}</span><b>বিক্রির পরেও পাশে</b><span>Specialist-এর call</span></li>
+      <li><span class="ti">{!! $ico('phone') !!}</span><b>বিক্রির পরেও পাশে</b><span>হেয়ার কেয়ার টিমের call</span></li>
     </ul>
   </div>
 </section>
@@ -389,20 +373,20 @@
 <section data-section="contact" class="sec contact-sec">
   <div class="wrap narrow center">
     <h2>কিছু জানার থাকলে <span class="accent">মেসেজ বা কল করুন</span></h2>
-    <p class="sub">কতদিন ধরে সমস্যা, আগে কী ব্যবহার করেছেন, শুনে তারপর বলব কী করবেন।</p>
+    <p class="sub">পণ্য, ব্যবহারের নিয়ম বা ডেলিভারি নিয়ে যেকোনো প্রশ্ন করুন।</p>
     <div class="contact">
       @if($messenger)<a class="c-msg" href="{{ $messenger }}" target="_blank" rel="noopener" data-clarity-event="messenger_click">মেসেঞ্জার</a>@endif
       @if($wa)<a class="c-wa" href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener" data-clarity-event="whatsapp_click">WhatsApp</a>@endif
       @if($tel)<a class="c-call" href="tel:{{ $tel }}" data-clarity-event="call_click">কল করুন</a>@endif
     </div>
-    <p class="doc-note">মাথায় খোলা ঘা, রক্ত বা পুঁজ থাকলে আগে একজন ডাক্তার দেখিয়ে নিন। ভেষজ জিনিসেও কারও কারও অ্যালার্জি হয়, খুব জ্বালা করলে ব্যবহার বন্ধ রাখুন। ডাক্তারের দেওয়া ওষুধ চললে সেটা বন্ধ করবেন না।</p>
+    <p class="doc-note">এটি চুল ও স্ক্যাল্পের কসমেটিক পণ্য, ওষুধ নয় এবং ডাক্তারের পরামর্শের বিকল্প নয়। প্রথমবার ব্যবহারের আগে হাতের ত্বকে অল্প লাগিয়ে দেখুন। অস্বস্তি হলে ব্যবহার বন্ধ করে ডাক্তারের পরামর্শ নিন। ত্বক কাটা-ছেঁড়া থাকলে লাগাবেন না।</p>
     <div class="sec-cta"><a href="#order" class="btn-cta" data-order-cta="contact">এখনই অর্ডার করুন {!! $arrow !!}</a></div>
   </div>
 </section>
 
 <section class="signoff" aria-label="Psorix">
   <div class="wrap">
-    <p class="so-tag">সোরিয়াসিস নিয়ে আর লজ্জা নয়।</p>
+    <p class="so-tag">স্ক্যাল্পের যত্ন হোক প্রতিদিনের অভ্যাস।</p>
   </div>
 </section>
 </main>

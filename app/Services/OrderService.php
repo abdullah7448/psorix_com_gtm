@@ -7,10 +7,8 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductPackage;
 use App\Services\Bizmation\BizmationSync;
-use App\Services\Meta\EventFactory;
 use App\Services\Meta\MetaTracker;
 use App\Support\Attribution;
-use App\Support\Consent;
 use App\Support\Phone;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -202,9 +200,6 @@ class OrderService
 
         if ($failed->wasRecentlyCreated) {
             $this->quietly(fn () => $this->visitors->orderFailed($failed));
-            if ($reason === 'abandoned' && $this->meta->eventEnabled('IncompleteOrder') && Consent::allowsMarketing($request)) {
-                $this->quietly(fn () => $this->meta->dispatch($this->meta->record(app(EventFactory::class)->incompleteOrder($failed, $request), 'server')));
-            }
             $this->sendToBizmation(fn () => $this->bizmation->syncFailedOrder($failed));
         }
 

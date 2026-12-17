@@ -13,7 +13,7 @@ class LandingPageTest extends TestCase
     {
         $this->seedStore();
         $this->get('/')->assertOk()
-            ->assertSee('সোরিয়াসিস নিয়ে আর লজ্জা নয়।')
+            ->assertSee('স্ক্যাল্পের যত্ন হোক প্রতিদিনের অভ্যাস।')
             ->assertSee('কম্বো প্যাকেজে যা যা পাচ্ছেন')
             ->assertSee('সর্বমোট</td><td>৳ 1,190.00', false)
             ->assertSee('Copyright © Psorix. All Rights Reserved.', false)

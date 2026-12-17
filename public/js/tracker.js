@@ -6,8 +6,8 @@
  *   section views + time per section, last section before leaving, form start.
  * - Custom video player: YouTube (IFrame API) and self-hosted <video>, with watch time,
  *   25/50/75/95% milestones, play / pause / seek.
- * Events are batched to POST /t/b. Meta custom events go through landing.js (window.HHMeta),
- * so browser Pixel and Conversions API share one event_id.
+ * Events are batched to POST /t/b. Nothing here goes to Meta. window.HHBehaviour
+ * (landing.js / gtm.js) only passes it on to Clarity and the GTM dataLayer.
  * Nothing is shown to the visitor.
  *
  * Markup hooks: [data-section="key"] on sections, [data-order-cta] on order buttons,
@@ -114,9 +114,9 @@
       }).catch(function () {});
     } catch (e) {}
   }
-  function meta(name, params) { if (window.HHMeta) try { window.HHMeta(name, params || {}); } catch (e) {} }
-  var metaOnce = {};
-  function metaFirst(key, name, params) { if (!metaOnce[key]) { metaOnce[key] = true; meta(name, params); } }
+  function report(name, params) { if (window.HHBehaviour) try { window.HHBehaviour(name, params || {}); } catch (e) {} }
+  var reportOnce = {};
+  function reportFirst(key, name, params) { if (!reportOnce[key]) { reportOnce[key] = true; report(name, params); } }
 
   /* ---------- custom video player (YouTube IFrame API + self-hosted) ---------- */
   var players = [];
@@ -145,7 +145,7 @@
           if (pct >= m && !st.milestones[m]) {
             st.milestones[m] = true;
             ev('video', 'milestone', info({ percent: m, watched: take() }, t));
-            meta('VideoProgress', { video_id: id, percent: m });
+            report('VideoProgress', { video_id: id, percent: m });
           }
         });
       }
@@ -160,7 +160,7 @@
       },
       onPause: function () { ev('video', 'pause', info({ watched: take() })); },
       onEnd: function () {
-        if (!st.milestones[100]) { st.milestones[100] = true; meta('VideoProgress', { video_id: id, percent: 100 }); }
+        if (!st.milestones[100]) { st.milestones[100] = true; report('VideoProgress', { video_id: id, percent: 100 }); }
         ev('video', 'ended', info({ percent: 100, watched: take() }, api.duration() || 0));
       },
       flush: function () { if (st.unreported) ev('video', 'progress', info({ watched: take() })); }
@@ -264,7 +264,7 @@
     if (newSession) {
       ev('visit', null, { page: location.pathname, title: document.title.slice(0, 80), returning: returning, visit: sess.n });
       if (identity) identityDirty = true; // attach the known customer to this visit right away
-      if (returning) metaFirst('ret', 'ReturningVisitor', { visits: sess.n });
+      if (returning) reportFirst('ret', 'ReturningVisitor', { visits: sess.n });
     }
 
     /* identity from the order form: typed or autofilled */
@@ -318,7 +318,7 @@
         opens_form: !!(cta || el.hasAttribute('data-goto-form') || href === '#order'),
         href: href && href.charAt(0) !== '#' ? href.slice(0, 120) : null
       });
-      if (cta) metaFirst('cta.' + cta, 'CTAClick', { button: cta });
+      if (cta) reportFirst('cta.' + cta, 'CTAClick', { button: cta });
     }, true);
 
     /* scroll depth */
@@ -342,7 +342,7 @@
         Object.keys(ratios).forEach(function (k) { if (ratios[k] > bestH) { bestH = ratios[k]; best = k; } });
         if (best && best !== current) {
           current = best; summary.last_section = best;
-          if (!seen[best]) { seen[best] = true; ev('section', best, null); meta('SectionView', { section: best }); }
+          if (!seen[best]) { seen[best] = true; ev('section', best, null); report('SectionView', { section: best }); }
         }
       }, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
       secs.forEach(function (s) { io.observe(s); });

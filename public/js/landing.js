@@ -182,29 +182,17 @@
     return cd;
   }
 
-  var CUSTOM = { ReturningVisitor: 1, SectionView: 1, VideoProgress: 1, CTAClick: 1 };
-  function track(name, params) {
+  function track(name) {
     if (!consentAllowed() || !T.events || !T.events[name]) return false;
-    // Sections about symptoms / the condition are never reported to Meta (see SafeData.php).
-    var safe = T.metaSections || [];
-    if (name === 'SectionView' && safe.indexOf((params || {}).section) < 0) return false;
-    if (name === 'CTAClick' && safe.indexOf((params || {}).button) < 0) params = {};
     var eventId = name.toLowerCase() + '.' + uuid();
     if (window.fbq && T.pixelId) {
-      if (CUSTOM[name]) {
-        var cd = customData(), p = { content_ids: cd.content_ids }, k;
-        if (cd.content_name) p.content_name = cd.content_name;
-        if (cd.content_category) p.content_category = cd.content_category;
-        for (k in (params || {})) p[k] = params[k];
-        fbq('trackCustom', name, p, { eventID: eventId });
-      } else fbq('track', name, name === 'PageView' ? {} : customData(), { eventID: eventId });
+      fbq('track', name, name === 'PageView' ? {} : customData(), { eventID: eventId });
     }
     if (T.endpoint) {
       // Sent once the pixel has loaded so the server copy carries the _fbp cookie.
       whenPixelReady(function () {
         try {
           var body = { event_name: name, event_id: eventId, source_url: location.href, product_id: P.id, package_id: P.packageId, quantity: 1 };
-          if (params) body.params = params;
           post(T.endpoint, body, true).catch(function () {});
         } catch (e) {}
       });
@@ -212,8 +200,9 @@
     clarityEvent(name);
     return true;
   }
-  // tracker.js sends its Meta custom events (ReturningVisitor, SectionView, VideoProgress, CTAClick) through here.
-  window.HHMeta = function (name, params) { return track(name, params); };
+  // Behaviour reported by tracker.js (ReturningVisitor, SectionView, VideoProgress, CTAClick). Never sent to Meta:
+  // it is stored in our own admin, marked in Clarity, and gtm.js listens in for the dataLayer.
+  window.HHBehaviour = function (name) { if (consentAllowed()) clarityEvent(name); };
   function fireOnce(name) { if (!fired[name] && track(name)) fired[name] = true; }
 
   /* ViewContent: once, after the product section has been visible ~1s */

@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 /** Meta, GTM, Clarity and Bizmation settings. Saved values override .env. */
 class SettingsController extends Controller
 {
-    public const EVENTS = ['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout', 'Purchase', 'ReturningVisitor', 'SectionView', 'VideoProgress', 'CTAClick', 'IncompleteOrder'];
+    public const EVENTS = \App\Services\Meta\MetaTracker::EVENTS;
 
     private const SECRETS = ['meta.access_token', 'bizmation.access_token'];
 

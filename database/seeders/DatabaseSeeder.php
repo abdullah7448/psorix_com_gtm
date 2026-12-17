@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
             'category_id' => $category->id,
             'name' => 'Scalp Care Combo',
             'sku' => 'HSCC',
-            'short_description' => 'সোরিয়াসিস নিয়ে আর লজ্জা নয়। আপনার সমস্যায় আপনার পাশে।',
+            'short_description' => 'স্ক্যাল্প ও চুলের প্রতিদিনের যত্নে ভেষজ উপাদানের কম্বো।',
             'regular_price' => 1190,
             'sale_price' => 1190,
             'track_stock' => false,
@@ -28,8 +28,8 @@ class DatabaseSeeder extends Seeder
             'max_quantity' => 10,
             'main_image' => 'images/hh/combo.webp',
             'bizmation_title' => 'Scalp Care Combo -[HSCC]',
-            'meta_title' => 'Psorix — সোরিয়াসিস নিয়ে আর লজ্জা নয়।',
-            'meta_description' => 'Scalp Care Combo: Infection Cleaner + Infection Healer, ৪৫টির বেশি প্রাকৃতিক উপাদান। BCSIR ল্যাবে পরীক্ষিত, BSTI অনুমোদিত। ক্যাশ অন ডেলিভারি।',
+            'meta_title' => 'Psorix — স্ক্যাল্প ও চুলের প্রতিদিনের যত্ন',
+            'meta_description' => 'Scalp Care Combo: Scalp Wash + Scalp Tonic, ৪৫টির বেশি প্রাকৃতিক উপাদান। BCSIR ল্যাবে পরীক্ষিত, BSTI অনুমোদিত। ক্যাশ অন ডেলিভারি।',
             'is_active' => true,
         ]);
 

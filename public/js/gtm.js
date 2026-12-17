@@ -72,7 +72,7 @@
     form.addEventListener('input', start);
   }
 
-  /* Behaviour events: tracker.js reports them through window.HHMeta. Listen in, then pass every call on unchanged. */
+  /* Behaviour events: tracker.js reports them through window.HHBehaviour. Listen in, then pass every call on unchanged. */
   function behaviour(name, params) {
     if (name === 'video_progress') { // 25 / 50 / 75 / 100, once per video (the site's own 95 % mark is not sent)
       var key = name + '.' + params.video_id + '.' + params.percent;
@@ -81,9 +81,9 @@
     }
     push(name, params);
   }
-  var NAMES = { SectionView: 'section_view', VideoProgress: 'video_progress', CTAClick: 'cta_click' }, next = window.HHMeta;
+  var NAMES = { SectionView: 'section_view', VideoProgress: 'video_progress', CTAClick: 'cta_click' }, next = window.HHBehaviour;
   if (typeof next === 'function') {
-    window.HHMeta = function (name, params) {
+    window.HHBehaviour = function (name, params) {
       try { if (NAMES[name]) behaviour(NAMES[name], params || {}); } catch (e) {}
       return next.apply(this, arguments);
     };

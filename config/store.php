@@ -48,7 +48,23 @@ return [
         'checkout.capture_abandoned' => (bool) env('CAPTURE_INCOMPLETE_ORDERS', true), // send incomplete checkouts to Bizmation as failed orders
 
         // Policies (plain text / simple line breaks)
-        'policy.privacy' => '',
+        'policy.privacy' => <<<'TXT'
+        আমরা যে তথ্য নিই
+        • ফর্মে আপনার লেখা নাম, মোবাইল নম্বর ও ঠিকানা। ফর্ম পূরণ করে অর্ডার শেষ না করলেও এই তথ্য আমাদের কাছে আসতে পারে, যাতে আমরা ফোন করে সাহায্য করতে পারি।
+        • ওয়েবসাইট ব্যবহারের তথ্য: কোন অংশ দেখেছেন, কোন বাটনে ক্লিক করেছেন, ভিডিও দেখা, কোন বিজ্ঞাপন থেকে এসেছেন, IP ঠিকানা ও ব্রাউজারের ধরন।
+        • কুকি ও ব্রাউজারে রাখা তথ্য, যাতে পরেরবার এলে আপনাকে চেনা যায় এবং ফর্ম আবার লিখতে না হয়।
+
+        যে কাজে ব্যবহার করি
+        • অর্ডার কনফার্ম, ডেলিভারি ও বিক্রির পরের সাপোর্ট।
+        • ওয়েবসাইট উন্নত করা এবং বিজ্ঞাপনের ফলাফল মাপা।
+
+        যাদের সাথে শেয়ার হয়
+        • অর্ডার ব্যবস্থাপনা সফটওয়্যার ও ডেলিভারি সেবা।
+        • বিজ্ঞাপন ও বিশ্লেষণ সেবা, যেমন Meta, Google ও Microsoft Clarity। বিজ্ঞাপনের ফলাফল মাপতে নাম ও মোবাইল নম্বর এনক্রিপ্ট করা (hashed) আকারে পাঠানো হতে পারে।
+
+        আপনার অধিকার
+        আপনার তথ্য দেখতে, ঠিক করতে বা মুছে ফেলতে চাইলে আমাদের ফোন করুন। ব্রাউজারের সেটিংস থেকে যেকোনো সময় কুকি মুছতে পারবেন।
+        TXT,
         'policy.terms' => '',
         'policy.refund' => '',
 
@@ -65,11 +81,6 @@ return [
         'meta.event.AddToCart' => true,
         'meta.event.InitiateCheckout' => true,
         'meta.event.Purchase' => true,
-        'meta.event.ReturningVisitor' => true,
-        'meta.event.SectionView' => true,
-        'meta.event.VideoProgress' => true,
-        'meta.event.CTAClick' => true,
-        'meta.event.IncompleteOrder' => true,
 
         // Microsoft Clarity
         'clarity.enabled' => (bool) env('CLARITY_ENABLED', false),

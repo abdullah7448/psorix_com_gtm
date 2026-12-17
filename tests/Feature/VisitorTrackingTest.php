@@ -195,20 +195,19 @@ class VisitorTrackingTest extends TestCase
         $this->assertSame(2, FailedOrder::count());
     }
 
-    public function test_custom_meta_event_carries_known_customer_data(): void
+    public function test_meta_event_carries_known_customer_data(): void
     {
-        $this->seedStore();
+        $p = $this->seedStore();
         $this->enableMeta();
         $this->sendBatch(['identity' => ['name' => 'Karim Mia', 'phone' => '01812345678']])->assertOk();
 
         $this->withUnencryptedCookie('hh_vid', self::VID)->postJson('/t/event', [
-            'event_name' => 'VideoProgress', 'event_id' => 'videoprogress.'.Str::uuid(),
-            'source_url' => url('/'), 'params' => ['video_id' => 'abc123', 'percent' => 50],
+            'event_name' => 'ViewContent', 'event_id' => 'viewcontent.'.Str::uuid(),
+            'source_url' => url('/'), 'product_id' => $p->id,
         ])->assertOk();
 
         $e = TrackingEvent::sole();
-        $this->assertSame('VideoProgress', $e->event_name);
-        $this->assertSame(50, $e->payload['custom_data']['percent']);
+        $this->assertSame('ViewContent', $e->event_name);
         $this->assertSame(hash('sha256', '8801812345678'), $e->payload['user_data']['ph'][0] ?? $e->payload['user_data']['ph']);
         $this->assertArrayHasKey('external_id', $e->payload['user_data']);
     }
@@ -217,10 +216,10 @@ class VisitorTrackingTest extends TestCase
     {
         $this->seedStore();
         $html = $this->get('/')->assertOk()->getContent();
-        foreach (array_keys(Visitor::SECTIONS) as $key) {
+        foreach (array_diff(array_keys(Visitor::SECTIONS), ['symptoms']) as $key) { // symptoms: removed section, kept for old visitor data
             $this->assertStringContainsString('data-section="'.$key.'"', $html, $key);
         }
-        foreach (['symptoms', 'videos', 'reviews', 'certs', 'contact'] as $cta) {
+        foreach (['needs', 'videos', 'reviews', 'certs', 'contact'] as $cta) {
             $this->assertStringContainsString('data-order-cta="'.$cta.'"', $html, $cta);
         }
         $this->assertStringContainsString('js/tracker.js', $html);

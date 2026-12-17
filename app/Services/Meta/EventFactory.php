@@ -16,9 +16,6 @@ class EventFactory
 {
     public const BROWSER_EVENTS = ['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout'];
 
-    /** Custom (non-standard) events for Custom Audiences: section engagement, video watching, CTA clicks, return visits. */
-    public const CUSTOM_EVENTS = ['ReturningVisitor', 'SectionView', 'VideoProgress', 'CTAClick'];
-
     public function productCustomData(Product $product, ?ProductPackage $package, int $quantity): array
     {
         $unit = $package ? (float) $package->price : $product->price();
@@ -36,7 +33,7 @@ class EventFactory
         ], fn ($v) => $v !== null);
     }
 
-    public function fromBrowserRequest(Request $request, string $eventName, string $eventId, string $sourceUrl, ?Product $product, ?ProductPackage $package, int $quantity, array $params = []): array
+    public function fromBrowserRequest(Request $request, string $eventName, string $eventId, string $sourceUrl, ?Product $product, ?ProductPackage $package, int $quantity): array
     {
         // Name/phone the visitor typed earlier (this or a previous visit) improve match quality.
         $visitor = app(\App\Services\VisitorService::class)->find(Attribution::visitorId($request));
@@ -58,13 +55,7 @@ class EventFactory
                 'country' => setting('store.country_code'),
             ]),
         ];
-        if (in_array($eventName, self::CUSTOM_EVENTS, true)) {
-            $cd = array_filter(SafeData::params($params), fn ($v) => $v !== null && $v !== '');
-            if ($product) {
-                $cd += ['content_ids' => [$product->contentId()], 'content_name' => SafeData::text($product->name), 'content_category' => SafeData::text($product->category?->name)];
-            }
-            $event['custom_data'] = array_filter($cd, fn ($v) => $v !== null);
-        } elseif ($eventName !== 'PageView' && $product) {
+        if ($eventName !== 'PageView' && $product) {
             $event['custom_data'] = $this->productCustomData($product, $package, $quantity);
         }
 
@@ -109,38 +100,6 @@ class EventFactory
                 'contents' => $contents,
                 'num_items' => (int) $order->items->sum('quantity'),
                 'order_id' => $order->order_number,
-            ], fn ($v) => $v !== null),
-        ];
-    }
-
-    /** Server-only custom event when a visitor leaves a filled-in order form (failed / incomplete order). */
-    public function incompleteOrder(\App\Models\FailedOrder $f, Request $request): array
-    {
-        $product = $f->product_id ? Product::with('category')->find($f->product_id) : null;
-
-        return [
-            'event_name' => 'IncompleteOrder',
-            'event_time' => time(),
-            'event_id' => 'incomplete.'.$f->id,
-            'event_source_url' => SafeData::url($f->landing_url ?: url('/')),
-            'action_source' => 'website',
-            'user_data' => UserData::build([
-                'name' => $f->customer_name,
-                'phone' => $f->customer_phone,
-                'external_id' => $f->visitor_id,
-                'fbp' => Attribution::fbp($request),
-                'fbc' => Attribution::fbc($request),
-                'ip' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'country' => setting('store.country_code'),
-            ]),
-            'custom_data' => array_filter([
-                'value' => (float) $f->total,
-                'currency' => setting('store.currency', 'BDT'),
-                'content_ids' => $product ? [$product->contentId()] : null,
-                'content_name' => SafeData::text($f->product_name),
-                'content_category' => SafeData::text($product?->category?->name),
-                'reason' => $f->reason,
             ], fn ($v) => $v !== null),
         ];
     }

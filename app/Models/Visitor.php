@@ -11,7 +11,7 @@ class Visitor extends Model
     public const STATUSES = ['browsing' => 'Browsing', 'failed' => 'Failed order', 'completed' => 'Completed'];
 
     public const SECTIONS = [
-        'hero' => 'Hero', 'symptoms' => 'লক্ষণ', 'facts' => 'ভুল ধারণা', 'howto' => 'ব্যবহারবিধি', 'support' => 'সাপোর্ট সিস্টেম', 'efficacy' => 'কার্যকারিতা', 'videos' => 'ভিডিও রিভিউ',
+        'hero' => 'Hero', 'needs' => 'কার জন্য', 'symptoms' => 'লক্ষণ', 'facts' => 'ভুল ধারণা', 'howto' => 'ব্যবহারবিধি', 'support' => 'সাপোর্ট সিস্টেম', 'efficacy' => 'কার্যকারিতা', 'videos' => 'ভিডিও রিভিউ',
         'reviews' => 'রিভিউ', 'certs' => 'সার্টিফিকেট', 'package' => 'অফার প্যাকেজ', 'order' => 'অর্ডার ফর্ম', 'contact' => 'যোগাযোগ',
     ];
 

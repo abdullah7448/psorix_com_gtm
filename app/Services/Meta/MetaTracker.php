@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\Cache;
  */
 class MetaTracker
 {
+    /** The only events Meta ever gets. Visitor behaviour (sections, videos, clicks, failed orders) stays in our own admin. */
+    public const EVENTS = [...EventFactory::BROWSER_EVENTS, 'Purchase'];
+
     public function __construct(private Settings $settings, private EventFactory $factory) {}
 
     public function enabled(): bool
@@ -24,7 +27,7 @@ class MetaTracker
 
     public function eventEnabled(string $event): bool
     {
-        return $this->enabled() && $this->settings->bool('meta.event.'.$event);
+        return in_array($event, self::EVENTS, true) && $this->enabled() && $this->settings->bool('meta.event.'.$event);
     }
 
     public function browserEnabled(): bool
