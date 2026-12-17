@@ -4,7 +4,7 @@
   Psorix landing page: cosmetic scalp and hair care.
   Meta blocks websites "associated with medical conditions": no text here may name a disease or promise treatment.
   tests/Feature/CosmeticContentTest.php checks the text. Every visitor, Meta included, gets this same page.
-  Known risk, the owner's choice: the scalp photos, review screenshots and videos can still be read as a medical condition.
+  Pictures too: no wounds or rashes in photos, review screenshots, or video titles and thumbnails.
   Everything the JS relies on (ids, data-* attributes, .yt, .fld, .msg, data-section keys) is unchanged.
 --}}
 
@@ -20,14 +20,14 @@
   $messenger = (string) setting('store.messenger_url');
   $money = fn ($n) => '৳ '.number_format((float) $n, 2);
   $logo = asset('images/psorix-logo.svg');
-  $heroVideo = 'S1hsY1Xqlfk';
-  $yt = ['lQCJ1CFmtpY', 'mPU4hhvIBnk', 'sN00O873pys', 'wdxkeq0lYmM', 'Q1_7VwlMXcQ', 'caxQchGIop4', 'DX5xse-KZA8', 'ezxMXv4qs2k'];
-  $reviews = [1, 2, 3, 4, 5, 6];
+  $heroVideo = 'mPU4hhvIBnk';
+  $yt = ['wdxkeq0lYmM', 'BpFuGYBFnjo', '49MGCWtsMtM', 'qB4SGgpN7aU'];
+  $reviews = [3, 5, 6];
   $needs = [
-    ['problem1.webp', 'আঁশের মতো সাদা স্তর'],
-    ['problem2.webp', 'স্ক্যাল্পে অস্বস্তি'],
-    ['problem3.webp', 'পোশাকে আস্তর পড়া'],
-    ['problem4.webp', 'মোটা আস্তর ওঠা'],
+    ['need1.webp', 'পোশাকে আস্তর পড়া'],
+    ['need2.webp', 'স্ক্যাল্পে অস্বস্তি'],
+    ['need3.webp', 'বারবার মাথায় হাত যাওয়া'],
+    ['need4.webp', 'চুলে সাদা গুঁড়া'],
   ];
   // Brand Book ch.6: customer belonging
   $belonging = [
@@ -73,8 +73,6 @@
     ['heart', '২৪/৭ ফোন সাপোর্ট', 'ব্যবহার বা ডেলিভারি নিয়ে প্রশ্ন থাকলে যেকোনো সময় কল করুন।'],
   ];
   $certs = [
-    ['cert1.webp', 'BCSIR এনালাইসিস রিপোর্ট (১)', [['প্রতিষ্ঠান', 'BCSIR ল্যাবরেটরিজ, ঢাকা'], ['নমুনা', 'হেদায়া স্ক্যাল্প টনিক']], 'নমুনাটি নিরাপদ এবং এতে pH ৭.২ পাওয়া গেছে।'],
-    ['cert2.webp', 'BCSIR এনালাইসিস রিপোর্ট (২)', [['প্রতিষ্ঠান', 'BCSIR ল্যাবরেটরিজ, ঢাকা'], ['নমুনা', 'হেদায়া ডিপ ক্লেনজিং শ্যাম্পু']], 'নমুনাটি pH ৬.৮, ব্যবহারের জন্য উপযুক্ত।'],
     ['cert3.webp', 'BSTI লাইসেন্স (স্ক্যাল্প রিফিল)', [['লাইসেন্স নম্বর', 'DHK-CM-0000000007410'], ['মেয়াদ', '২০২৬ - ২০২৯ পর্যন্ত']], 'গুণমান নিশ্চিত করার পর প্রদান করা হয়েছে।'],
     ['cert4.webp', 'BSTI লাইসেন্স (স্ক্যাল্প ওয়াশ)', [['লাইসেন্স নম্বর', 'DHK-CM-0000000007410'], ['মেয়াদ', '২০২৬ - ২০২৯ পর্যন্ত']], 'গুণমান নিশ্চিতকরণ সনদ।'],
   ];
@@ -231,7 +229,7 @@
     <header class="sh">
       <h2>BCSIR ল্যাবে পরীক্ষিত, <span class="accent">BSTI অনুমোদিত</span></h2>
     </header>
-    <div class="certs" data-lb-group="certs">
+    <div class="certs few" data-lb-group="certs">
       @foreach($certs as [$file, $title, $rows, $text])
       <article class="cert">
         <button type="button" class="shot" data-lb="{{ asset('images/hh/'.$file) }}" data-lb-cap="{{ $title }} · {{ $text }}" aria-label="{{ $title }} বড় করে দেখুন">
@@ -265,11 +263,11 @@
 <section data-section="videos" class="sec dark">
   <div class="wrap">
     <header class="sh">
-      <h2>যারা ব্যবহার করেছেন, <span class="accent">তাদের মুখেই শুনুন</span></h2>
+      <h2><span class="accent">ভিডিওতে</span> দেখে নিন</h2>
     </header>
     <div class="vgrid">
       @foreach($yt as $id)
-      <button type="button" class="yt" data-yt="{{ $id }}" data-title="রিভিউ ভিডিও {{ $loop->iteration }}" aria-label="রিভিউ ভিডিও চালু করুন">
+      <button type="button" class="yt" data-yt="{{ $id }}" data-title="ভিডিও {{ $loop->iteration }}" aria-label="ভিডিও চালু করুন">
         <img src="https://i.ytimg.com/vi/{{ $id }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
         <span class="play" aria-hidden="true"></span>
       </button>
@@ -286,7 +284,7 @@
       <h2>কাস্টমারদের <span class="accent">পাঠানো মেসেজ</span></h2>
       <p class="sub">ব্যক্তিগত অভিজ্ঞতা; সবার এক রকম নাও হতে পারে।</p>
     </header>
-    <div class="hscroll" data-lb-group="reviews">
+    <div class="hscroll few" data-lb-group="reviews">
       @foreach($reviews as $i)
       <button type="button" class="shot" data-lb="{{ asset('images/hh/review'.$i.'.webp') }}" data-lb-cap="গ্রাহকের পাঠানো রিভিউ" aria-label="রিভিউ {{ $loop->iteration }} বড় করে দেখুন">
         <img src="{{ asset('images/hh/review'.$i.'.webp') }}" alt="গ্রাহকের রিভিউ {{ $loop->iteration }}" loading="lazy" decoding="async" width="320" height="560">

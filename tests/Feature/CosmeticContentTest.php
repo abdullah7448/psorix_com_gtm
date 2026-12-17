@@ -11,7 +11,7 @@ class CosmeticContentTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const MEDICAL = '/psoriasis|infection|fung(al|us)|eczema|সোরিয়াসিস|সোরিয়াসিস|ইনফেকশন|ফাঙ্গাল|ফাংগাল|একজিমা|দাউদ|চর্মরোগ|চুলকানি|জ্বালাপোড়া|লক্ষণ|specialist/iu';
+    private const MEDICAL = '/psoriasis|infection|fung(al|us)|eczema|সোরিয়াসিস|সোরিয়াসিস|ইনফেকশন|ফাঙ্গাল|ফাংগাল|একজিমা|দাউদ|চর্মরোগ|চুলকানি|জ্বালাপোড়া|লক্ষণ|specialist|problem\d\.webp|S1hsY1Xqlfk|lQCJ1CFmtpY|sN00O873pys|caxQchGIop4|DX5xse-KZA8|ezxMXv4qs2k/iu';
 
     public function test_public_pages_name_no_condition(): void
     {
